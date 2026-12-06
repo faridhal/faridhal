@@ -14,33 +14,25 @@
 </a>
 
 <p align="center">
-<a href="https://faridhal.com/portfolio/android-pos-app">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/project-1-dark.svg">
-    <img alt="Android POS for a Nationwide F&B Chain" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-1-light.svg" width="49%">
+    <img alt="More projects soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-1-light.svg" width="49%">
   </picture>
-</a>
-<a href="https://faridhal.com/portfolio/raw-pilates-website">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/project-2-dark.svg">
-    <img alt="Raw Pilates (Online Pilates Membership Platform)" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-2-light.svg" width="49%">
+    <img alt="More projects soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-2-light.svg" width="49%">
   </picture>
-</a>
 </p>
 
 <p align="center">
-<a href="https://faridhal.com/portfolio/master-data-admin-console">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/project-3-dark.svg">
-    <img alt="Master Data Admin Console (F&B Back Office)" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-3-light.svg" width="49%">
+    <img alt="More projects soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-3-light.svg" width="49%">
   </picture>
-</a>
-<a href="https://faridhal.com/portfolio/e-wallet-android-app">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/project-4-dark.svg">
-    <img alt="E-Wallet App (Android)" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-4-light.svg" width="49%">
+    <img alt="More projects soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/project-4-light.svg" width="49%">
   </picture>
-</a>
 </p>
 
 <a href="https://github.com/faridhal?tab=repositories&sort=stargazers">
@@ -97,26 +89,20 @@
   </picture>
 </a>
 
-<a href="https://faridhal.com/notes/wedding-invitation-apk-scam">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/note-1-dark.svg">
-    <img alt="I opened the scam &quot;wedding invitation&quot; APK so you don't have to" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-1-light.svg" width="100%">
+    <img alt="More notes soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-1-light.svg" width="100%">
   </picture>
-</a>
 
-<a href="https://faridhal.com/notes/fake-middleman-stole-my-steam-account">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/note-2-dark.svg">
-    <img alt="How a fake middleman stole my Steam account (and how a debit card got it back)" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-2-light.svg" width="100%">
+    <img alt="More notes soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-2-light.svg" width="100%">
   </picture>
-</a>
 
-<a href="https://faridhal.com/notes/jetpack-compose-first-look">
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/note-3-dark.svg">
-    <img alt="Jetpack Compose: a first look" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-3-light.svg" width="100%">
+    <img alt="More notes soon" src="https://raw.githubusercontent.com/faridhal/faridhal/output/note-3-light.svg" width="100%">
   </picture>
-</a>
 
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/faridhal/faridhal/output/title-socials-dark.svg">
