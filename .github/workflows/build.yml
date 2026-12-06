@@ -1,0 +1,56 @@
+name: Build profile README
+
+on:
+  schedule:
+    - cron: "0 0 * * 1,3,5" # Mon, Wed, Fri at 07:00 WIB
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-readme
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Render SVGs and README
+        run: npm run build
+        env:
+          # Fine-grained PAT (read-only) for private commits and lines of code.
+          # Without it the build still runs on GITHUB_TOKEN, with public data only.
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USER_NAME: ${{ github.repository_owner }}
+
+      - name: Publish images to the output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          keep_history: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pushes made with GITHUB_TOKEN don't trigger workflows, so this can't loop.
+      - name: Commit README and LOC cache when they change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          [ -f cache/loc.json ] && git add cache/loc.json
+          git diff --cached --quiet || (git commit -m "chore: refresh profile README" && git push)
