@@ -7,15 +7,14 @@ export const USER = process.env.USER_NAME || 'faridhal';
 
 export const profile = {
   handle: 'faridhal@ardani',
-  /** "Uptime" counts from the first job in the CV (Front-End Developer, PT. Yapindo Jaya Abadi). */
-  careerStart: new Date('2018-05-01T00:00:00Z'),
+  /** "Uptime" is age, counted from the birthday. */
+  birthday: new Date('2000-10-10T00:00:00Z'),
   website: 'https://faridhal.com',
 
   /** Lines between the title and the Contact block. `null` is an empty spacer line. */
   about: [
-    ['OS', 'Web, Android, POS & Kiosk'],
+    ['OS', 'Windows, Linux, macOS, Android'],
     ['Uptime', '{uptime}'],
-    ['Host', "Dunkin' Indonesia, YourCommsGroup"],
     ['Kernel', 'Software Engineer (Web & Mobile)'],
     ['IDE', 'JetBrains, Android Studio, VS Code'],
     null,

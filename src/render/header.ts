@@ -54,7 +54,7 @@ function infoLines(gh: GithubData): Span[][] {
       continue;
     }
     const [k, v] = row;
-    lines.push(field(k, [[v.replace('{uptime}', uptime(profile.careerStart)), 'value']], INFO_COLS));
+    lines.push(field(k, [[v.replace('{uptime}', uptime(profile.birthday)), 'value']], INFO_COLS));
   }
   lines.push([]);
   lines.push(rule('- Contact'));
