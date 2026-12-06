@@ -9,7 +9,7 @@
  * Without it (e.g. a quick local run) the public REST API is used and commits / LOC / contributed
  * are reported as unavailable.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { USER } from '../profile.ts';
 
 export interface Repo {
@@ -225,7 +225,10 @@ async function linesOfCode(login: string, userId: string): Promise<{ add: number
     cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (cursor);
 
-  writeFileSync(LOC_CACHE, JSON.stringify(next, Object.keys(next).sort(), 2) + '\n');
+  // cache/ isn't in git until the first run commits loc.json.
+  mkdirSync(new URL('.', LOC_CACHE), { recursive: true });
+  const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(LOC_CACHE, JSON.stringify(sorted, null, 2) + '\n');
   return { add, del, affiliated };
 }
 
