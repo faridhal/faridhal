@@ -1,8 +1,10 @@
 /**
- * Content pulled from faridhal.com:
- * - Featured portfolio: the four "Selected projects" polaroids the home page renders (same order as
- *   listFeaturedProjects in the website repo). Read from the public HTML, so no Supabase key is needed.
- * - Latest notes: the RSS feed.
+ * Content from faridhal.com: the four featured projects and the latest notes.
+ *
+ * Primary source is the site's Supabase database, read through PostgREST with the publishable key
+ * (SUPABASE_PUBLISHABLE_KEY) and the same filters/order as listFeaturedProjects / listLatestPosts in
+ * the website repo. faridhal.com itself sits behind Cloudflare, which answers GitHub's runners with
+ * 403, so the home page HTML and RSS feed are only a fallback for local runs without the key.
  * Each loader returns [] on failure so one broken source never blocks the whole build.
  */
 import { XMLParser } from 'fast-xml-parser';
@@ -28,6 +30,8 @@ export interface Note {
 }
 
 const UA = { 'user-agent': 'profile-readme-build' };
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://ozpazvtlcyyxzzgwaxqw.supabase.co').replace(/\/$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || '';
 
 function decode(html: string): string {
   return html
@@ -55,7 +59,7 @@ async function thumbnail(url: string, width: number, height: number): Promise<st
   }
 }
 
-export async function getFeaturedProjects(limit = 4): Promise<Project[]> {
+async function projectsFromHtml(limit: number): Promise<Project[]> {
   try {
     const res = await fetch(`${profile.website}/`, { headers: UA });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -87,7 +91,7 @@ export async function getFeaturedProjects(limit = 4): Promise<Project[]> {
   }
 }
 
-export async function getLatestNotes(limit = 3): Promise<Note[]> {
+async function notesFromRss(limit: number): Promise<Note[]> {
   try {
     const res = await fetch(`${profile.website}/rss.xml`, { headers: UA });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -101,4 +105,93 @@ export async function getLatestNotes(limit = 3): Promise<Note[]> {
     console.warn(`Latest notes unavailable: ${(err as Error).message}`);
     return [];
   }
+}
+
+// ------------------------------------------------------------------ Supabase (primary)
+
+async function rest<T>(path: string): Promise<T> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}`, ...UA }
+  });
+  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+  return (await res.json()) as T;
+}
+
+interface MediaRow {
+  path: string;
+  bucket: string;
+  width: number | null;
+  variants: Array<{ w: number; h: number; path: string }> | null;
+}
+
+/** Smallest stored variant at least `min` px wide (falls back to the original). */
+function mediaUrl(media: MediaRow, min: number): string {
+  const variants = [...(Array.isArray(media.variants) ? media.variants : [])].sort((a, b) => a.w - b.w);
+  const path = variants.find((v) => v.w >= min)?.path ?? media.path;
+  return `${SUPABASE_URL}/storage/v1/object/public/${media.bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+async function projectsFromSupabase(limit: number): Promise<Project[]> {
+  const now = encodeURIComponent(new Date().toISOString());
+  const rows = await rest<
+    Array<{
+      slug: string;
+      title: string;
+      summary: string | null;
+      technologies: string[] | null;
+      category: string | null;
+      year: number | null;
+      cover: MediaRow | null;
+    }>
+  >(
+    `projects?select=slug,title,summary,technologies,category,year,cover:media!projects_cover_media_id_fkey(path,bucket,width,variants)` +
+      `&status=eq.published&published_at=lte.${now}&order=featured.desc,sort_order.asc,published_at.desc&limit=${limit}`
+  );
+  return Promise.all(
+    rows.map(async (r) => ({
+      slug: r.slug,
+      url: `${profile.website}/portfolio/${r.slug}`,
+      title: r.title,
+      meta: [r.category?.replace('-', ' '), r.year].filter(Boolean).join(' · '),
+      summary: r.summary ?? '',
+      technologies: r.technologies ?? [],
+      thumb: r.cover ? await thumbnail(mediaUrl(r.cover, 420), 420, 236) : null
+    }))
+  );
+}
+
+async function notesFromSupabase(limit: number): Promise<Note[]> {
+  const now = encodeURIComponent(new Date().toISOString());
+  const rows = await rest<Array<{ slug: string; title: string; excerpt: string | null; published_at: string }>>(
+    `posts?select=slug,title,excerpt,published_at&status=eq.published&published_at=lte.${now}&order=published_at.desc&limit=${limit}`
+  );
+  return rows.map((r) => ({
+    title: r.title,
+    url: `${profile.website}/notes/${r.slug}`,
+    date: new Date(r.published_at),
+    description: r.excerpt ?? ''
+  }));
+}
+
+// ------------------------------------------------------------------ public loaders
+
+async function load<T>(label: string, primary: () => Promise<T[]>, fallback: () => Promise<T[]>): Promise<T[]> {
+  if (SUPABASE_KEY) {
+    try {
+      return await primary();
+    } catch (err) {
+      console.warn(`${label} from Supabase failed, trying faridhal.com: ${(err as Error).message}`);
+    }
+  } else {
+    console.warn(`No SUPABASE_PUBLISHABLE_KEY: reading ${label.toLowerCase()} from faridhal.com (blocked on GitHub runners).`);
+  }
+  return fallback();
+}
+
+export function getFeaturedProjects(limit = 4): Promise<Project[]> {
+  return load('Featured projects', () => projectsFromSupabase(limit), () => projectsFromHtml(limit));
+}
+
+export function getLatestNotes(limit = 3): Promise<Note[]> {
+  return load('Latest notes', () => notesFromSupabase(limit), () => notesFromRss(limit));
 }
