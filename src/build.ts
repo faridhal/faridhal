@@ -80,40 +80,23 @@ const readme = {
 };
 writeFileSync(new URL('../README.md', import.meta.url), renderReadme(readme));
 
-const links: Record<string, string> = { header: 'https://faridhal.com' };
-for (const slot of [...readme.projects, ...readme.repos, ...readme.notes, ...readme.socials]) if (slot.href) links[slot.name] = slot.href;
-writeFileSync(new URL('preview.html', OUT), preview(links));
+writeFileSync(new URL('preview.html', OUT), preview(renderReadme(readme)));
 console.log(`Wrote ${files.length * MODES.length} SVGs to dist/ and README.md in ${Date.now() - t0}ms`);
 
-/** Local stand-in for the README in both colour schemes, at GitHub's content width. */
-function preview(links: Record<string, string>): string {
-  const img = (mode: Mode, name: string, width = '100%') =>
-    `<a href="${links[name] ?? '#'}"><img src="${name}-${mode}.svg" width="${width}"></a>`;
-  const col = (mode: Mode) => `
-<div class="page ${mode}">
-  ${img(mode, 'header')}
-  ${img(mode, 'title-portfolio')}
-  <div>${img(mode, 'project-1', '49%')} ${img(mode, 'project-2', '49%')}</div>
-  <div>${img(mode, 'project-3', '49%')} ${img(mode, 'project-4', '49%')}</div>
-  ${img(mode, 'title-repos')}
-  <div>${img(mode, 'repo-1', '49%')} ${img(mode, 'repo-2', '49%')}</div>
-  <div>${img(mode, 'repo-3', '49%')} ${img(mode, 'repo-4', '49%')}</div>
-  ${img(mode, 'title-languages')}
-  ${img(mode, 'languages')}
-  ${img(mode, 'title-notes')}
-  ${img(mode, 'note-1')} ${img(mode, 'note-2')} ${img(mode, 'note-3')}
-  ${img(mode, 'title-socials')}
-  <div>${[1, 2, 3].map((i) => img(mode, `social-${i}`, '32%')).join(' ')}</div>
-  <div>${[4, 5, 6].map((i) => img(mode, `social-${i}`, '32%')).join(' ')}</div>
-</div>`;
+/** The README itself in both colour schemes side by side, at GitHub's content width, using local images. */
+function preview(readme: string): string {
+  const page = (mode: Mode) =>
+    `<div class="page ${mode}">${readme
+      .replace(/<source [^>]*>/g, '')
+      .replace(/https:\/\/raw\.githubusercontent\.com\/[^"]+\/output\/([^"]+)-light\.svg/g, `$1-${mode}.svg`)}</div>`;
   return `<!doctype html><meta charset="utf-8"><title>README preview</title>
 <style>
-body { margin: 0; display: flex; gap: 24px; padding: 24px; background: #888; font-family: system-ui; }
+body { margin: 0; display: flex; align-items: flex-start; gap: 24px; padding: 24px; background: #888; font: 16px/1.5 system-ui; }
 .page { width: 830px; padding: 24px; border-radius: 6px; }
-.page img { display: inline-block; vertical-align: top; }
-.light { background: #ffffff; }
-.dark { background: #0d1117; }
+.page summary { cursor: pointer; }
+.light { background: #ffffff; color: #1f2328; }
+.dark { background: #0d1117; color: #f0f6fc; }
+.dark a { color: #4493f8; }
 </style>
-${col('light')}
-${col('dark')}`;
+${MODES.map(page).join('\n')}`;
 }

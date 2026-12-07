@@ -29,6 +29,7 @@ export function renderSectionTitle(mode: Mode, eyebrow: string, title: string, d
     fonts: ['hand', 'display', 'serif'],
     css,
     body: `<text x="4" y="26" class="hand" font-size="19" fill="${p.brand}">${esc(eyebrow)}</text>
+<text x="${WIDTH - 4}" y="62" text-anchor="end" class="hand" font-size="15" fill="${p.pencil}">click to fold / unfold</text>
 <text x="4" y="66" class="display" font-size="40" fill="${p.ink}">${esc(title)}</text>
 <path d="M4 76 C ${titleW * 0.25} 73, ${titleW * 0.5} 79, ${titleW * 0.75} 76 S ${titleW} 74, ${titleW + 16} 76" fill="none" stroke="${p.pencil}" stroke-width="1.6" stroke-linecap="round"/>
 ${description ? `<text x="4" y="102" class="serif" font-size="15" fill="${p.inkSoft}">${esc(description)}</text>` : ''}`
