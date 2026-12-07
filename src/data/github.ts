@@ -9,7 +9,6 @@
  * Without it (e.g. a quick local run) the public REST API is used and commits / LOC / contributed
  * are reported as unavailable.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { USER } from '../profile.ts';
 
 export interface Repo {
@@ -40,7 +39,6 @@ export interface GithubData {
 }
 
 const TOKEN = process.env.ACCESS_TOKEN || process.env.GITHUB_TOKEN || '';
-const LOC_CACHE = new URL('../../cache/loc.json', import.meta.url);
 
 /** Colours for the REST fallback (GraphQL returns linguist colours itself). */
 const FALLBACK_COLORS: Record<string, string> = {
@@ -162,22 +160,16 @@ async function totalCommits(login: string, createdAt: string): Promise<number> {
   return Object.values(data.user).reduce((s, y) => s + y.totalCommitContributions + y.restrictedContributionsCount, 0);
 }
 
-interface LocCacheEntry {
-  oid: string;
-  add: number;
-  del: number;
-}
-
 /**
  * Lines of code the user authored on the default branch of every repo they own, collaborate on or
- * can see through an org. Each repo is only re-counted when its HEAD moved (cache/loc.json).
+ * can see through an org. Deliberately neither cached in git nor logged per repo: this repository and
+ * its Actions logs are public, and the list includes private repositories.
  */
 async function linesOfCode(login: string, userId: string): Promise<{ add: number; del: number; affiliated: number }> {
-  const cache: Record<string, LocCacheEntry> = existsSync(LOC_CACHE) ? JSON.parse(readFileSync(LOC_CACHE, 'utf8')) : {};
-  const next: Record<string, LocCacheEntry> = {};
   let add = 0;
   let del = 0;
   let affiliated = 0;
+  let skipped = 0;
   let cursor: string | null = null;
 
   do {
@@ -205,30 +197,19 @@ async function linesOfCode(login: string, userId: string): Promise<{ add: number
     affiliated = page.totalCount;
 
     for (const repo of page.nodes) {
-      const oid = repo.defaultBranchRef?.target.oid;
-      if (!oid) continue; // empty repo
-      const hit = cache[repo.nameWithOwner];
-      if (hit && hit.oid === oid) {
-        next[repo.nameWithOwner] = hit;
-      } else {
-        try {
-          next[repo.nameWithOwner] = { oid, ...(await repoLoc(repo.nameWithOwner, userId)) };
-        } catch (err) {
-          console.warn(`  LOC skipped for ${repo.nameWithOwner}: ${(err as Error).message}`);
-          if (hit) next[repo.nameWithOwner] = hit;
-          continue;
-        }
+      if (!repo.defaultBranchRef) continue; // empty repo
+      try {
+        const loc = await repoLoc(repo.nameWithOwner, userId);
+        add += loc.add;
+        del += loc.del;
+      } catch {
+        skipped++;
       }
-      add += next[repo.nameWithOwner]!.add;
-      del += next[repo.nameWithOwner]!.del;
     }
     cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (cursor);
 
-  // cache/ isn't in git until the first run commits loc.json.
-  mkdirSync(new URL('.', LOC_CACHE), { recursive: true });
-  const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));
-  writeFileSync(LOC_CACHE, JSON.stringify(sorted, null, 2) + '\n');
+  if (skipped) console.warn(`  LOC: ${skipped} repos could not be counted`);
   return { add, del, affiliated };
 }
 
